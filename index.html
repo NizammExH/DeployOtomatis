@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Deploy - Vercel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a237e 100%);
+            min-height: 100vh;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #4fc3f7, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .preloader-container {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a237e 100%);
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+            border: 2px solid rgba(41, 121, 255, 0.5);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .preloader-text {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #e3f2fd;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(41, 121, 255, 0.7);
+        }
+
+        .website-name-input {
+            width: 80%;
+            padding: 15px 20px;
+            background: rgba(18, 25, 45, 0.8);
+            border: 1px solid #2979ff;
+            border-radius: 8px;
+            color: white;
+            font-size: 1.1rem;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .website-name-input:focus {
+            box-shadow: 0 0 15px rgba(41, 121, 255, 0.7);
+            border-color: #4fc3f7;
+        }
+
+        .upload-section {
+            width: 100%;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a237e 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(41, 121, 255, 0.5);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .upload-btn {
+            background: linear-gradient(135deg, #1565c0, #2979ff);
+            color: white;
+            border: none;
+            padding: 16px 35px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(41, 121, 255, 0.3);
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(41, 121, 255, 0.5);
+        }
+
+        .file-list {
+            text-align: left;
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(18, 25, 45, 0.5);
+            border-radius: 8px;
+            border: 1px solid rgba(41, 121, 255, 0.3);
+        }
+
+        .file-item {
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            background: rgba(30, 40, 70, 0.7);
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(41, 121, 255, 0.2);
+        }
+
+        .deploy-section {
+            width: 100%;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a237e 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(41, 121, 255, 0.5);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .deploy-btn {
+            background: linear-gradient(135deg, #00c853, #64dd17);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 10px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(100, 221, 23, 0.3);
+        }
+
+        .deploy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(100, 221, 23, 0.5);
+        }
+
+        .deploy-btn:disabled {
+            background: linear-gradient(135deg, #546e7a, #78909c);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-url {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(18, 25, 45, 0.8);
+            border-radius: 8px;
+            border: 1px solid rgba(41, 121, 255, 0.5);
+            display: none;
+        }
+
+        .website-link {
+            color: #4fc3f7;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.5rem;
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            background: rgba(30, 40, 70, 0.5);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(41, 121, 255, 0.3);
+        }
+
+        .website-link:hover {
+            background: rgba(41, 121, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            display: none;
+            font-size: 1.1rem;
+            border: 1px solid;
+        }
+
+        .success { 
+            background: rgba(76, 175, 80, 0.2); 
+            border-color: #4caf50; 
+            color: #a5d6a7; 
+        }
+        .error { 
+            background: rgba(244, 67, 54, 0.2); 
+            border-color: #f44336; 
+            color: #ef9a9a; 
+        }
+        .loading { 
+            background: rgba(255, 193, 7, 0.2); 
+            border-color: #ffc107; 
+            color: #fff59d; 
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 20px auto;
+        }
+
+        .tutorial-section {
+            width: 100%;
+            margin-top: 40px;
+        }
+
+        .tutorial-box {
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a237e 100%);
+            border: 2px solid rgba(41, 121, 255, 0.5);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .tutorial-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(41, 121, 255, 0.3);
+            border-color: #2979ff;
+        }
+
+        .tutorial-box.active {
+            transform: scale(1.02);
+            border-color: #4fc3f7;
+            box-shadow: 0 0 20px rgba(79, 195, 247, 0.5);
+        }
+
+        .step-number {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4fc3f7, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(41, 121, 255, 0.5);
+        }
+
+        .step-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #e3f2fd;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding: 20px;
+            text-align: center;
+            color: #b0bec5;
+        }
+
+        .footer-brand {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #4fc3f7, #2979ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .footer-note {
+            font-size: 0.9rem;
+            color: #78909c;
+            margin-top: 10px;
+            font-style: italic;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            .step-number {
+                font-size: 2.5rem;
+            }
+            .step-text {
+                font-size: 1rem;
+            }
+            .preloader-text {
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Auto Deploy - Vercel</h1>
+        <p style="color: #b0bec5; margin-bottom: 40px;">Deploy website langsung ke Vercel secara otomatis</p>
+        
+        <!-- Main Sections di ATAS -->
+        <div class="preloader-container">
+            <div class="preloader-text">Masukkan Nama Website</div>
+            <input type="text" class="website-name-input" id="websiteName" placeholder="nama-website-anda">
+        </div>
+        
+        <div class="upload-section">
+            <button class="upload-btn" id="uploadBtn">📁 Tambah File</button>
+            <input type="file" id="fileInput" multiple style="display: none;">
+            <p style="color: #b0bec5; margin-top: 10px;">Unggah file HTML, CSS, JS, gambar, dan lainnya</p>
+            
+            <div class="file-list" id="fileList">
+                <div style="text-align: center; color: #b0bec5; padding: 10px;">Belum ada file yang diunggah</div>
+            </div>
+        </div>
+        
+        <div class="deploy-section">
+            <button class="deploy-btn" id="deployBtn">🚀 Deploy Website</button>
+            <p style="color: #4fc3f7; font-size: 1.2rem; margin-top: 10px;">𖣘 NizammEx</p>
+            
+            <div class="status-message" id="statusMessage"></div>
+            
+            <div class="result-url" id="resultUrl">
+                <div class="loading-spinner" id="loadingSpinner" style="display: none;"></div>
+                <a class="website-link" id="websiteUrl" href="#" target="_blank"></a>
+            </div>
+        </div>
+
+        <!-- Tutorial Section di BAWAH -->
+        <div class="tutorial-section">
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">0</div>
+                <div class="step-text">Wellcome Di Website NizammEx Selamat Mencoba</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">1</div>
+                <div class="step-text">Pertama Tama Kalian Akan Memasukkan Nama Ke Dalam Input.</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">2</div>
+                <div class="step-text">Setelah Memasukkan Nama Di Input Kalian Harus Memilih File Yang Akan Di Deploy</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">3</div>
+                <div class="step-text">Setelah Memasukkan Nama Dan File Click Tombol Deploy Kami Akan Memproses File Kalian</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">4</div>
+                <div class="step-text">Setelah Kalian Mengclick Tunggu Sebentar Dan Website Kalian Akan Jadi Di Kolom Hasil Di Bawah Tombol Deploy</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">5</div>
+                <div class="step-text">Nah Gitu Aja Mudah Bukan User</div>
+            </div>
+            
+            <div class="tutorial-box" onclick="toggleBox(this)">
+                <div class="step-number">6</div>
+                <div class="step-text">Selama Mencoba User Yang Memasuki Website Kami Dan Jika Ada Kendala Mohon Di Maafkan Atau Contact Kami Di Saluran</div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-brand">𖤛 NizammEx</div>
+            <div class="footer-note">Website Ini Masih Dalam Tahap Pengujian Jadi Jika Salah Mohon Di maklumi</div>
+        </div>
+    </div>
+
+    <script>
+        // KONFIGURASI DENGAN TOKEN BARU
+        const CONFIG = {
+            VERCEL_TOKEN: "klvMqJAZ7uiXCcJItcEXohz4", // TOKEN BARU
+            EMAIL_CONFIG: {
+                service: 'gmail',
+                auth: {
+                    user: 'senderaplikasi40@gmail.com',
+                    pass: 'cnkgcrbahtgcuula'
+                }
+            }
+        };
+
+        // Fungsi untuk toggle box tutorial
+        function toggleBox(element) {
+            document.querySelectorAll('.tutorial-box').forEach(box => {
+                box.classList.remove('active');
+            });
+            element.classList.add('active');
+            setTimeout(() => {
+                element.classList.remove('active');
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const websiteNameInput = document.getElementById('websiteName');
+            const uploadBtn = document.getElementById('uploadBtn');
+            const fileInput = document.getElementById('fileInput');
+            const fileList = document.getElementById('fileList');
+            const deployBtn = document.getElementById('deployBtn');
+            const statusMessage = document.getElementById('statusMessage');
+            const resultUrl = document.getElementById('resultUrl');
+            const websiteUrl = document.getElementById('websiteUrl');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            
+            let uploadedFiles = [];
+            
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', function(e) {
+                const files = e.target.files;
+                if (files.length > 0) {
+                    uploadedFiles = Array.from(files);
+                    updateFileList();
+                }
+            });
+            
+            function updateFileList() {
+                fileList.innerHTML = '';
+                if (uploadedFiles.length === 0) {
+                    fileList.innerHTML = '<div style="text-align: center; color: #b0bec5; padding: 10px;">Belum ada file yang diunggah</div>';
+                    return;
+                }
+                uploadedFiles.forEach((file, index) => {
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    fileItem.innerHTML = `
+                        <div style="flex-grow: 1;">${file.name}</div>
+                        <div style="color: #b0bec5; margin-left: 10px;">${formatFileSize(file.size)}</div>
+                        <button onclick="removeFile(${index})" style="background: rgba(244, 67, 54, 0.7); color: white; border: none; border-radius: 50%; width: 25px; height: 25px; cursor: pointer; margin-left: 10px;">×</button>
+                    `;
+                    fileList.appendChild(fileItem);
+                });
+            }
+            
+            window.removeFile = function(index) {
+                uploadedFiles.splice(index, 1);
+                updateFileList();
+            };
+            
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            deployBtn.addEventListener('click', async function() {
+                const websiteName = websiteNameInput.value.trim();
+                
+                if (!websiteName) {
+                    showStatus('error', 'Harap masukkan nama website terlebih dahulu!');
+                    return;
+                }
+                
+                if (uploadedFiles.length === 0) {
+                    showStatus('error', 'Harap tambahkan file website terlebih dahulu!');
+                    return;
+                }
+                
+                showStatus('loading', '🔄 Sedang mendeploy website ke Vercel...');
+                loadingSpinner.style.display = 'block';
+                deployBtn.disabled = true;
+                
+                try {
+                    const deploymentUrl = await deployWithVercelAPI(websiteName, uploadedFiles);
+                    
+                    websiteUrl.href = deploymentUrl;
+                    websiteUrl.textContent = deploymentUrl;
+                    resultUrl.style.display = 'block';
+                    loadingSpinner.style.display = 'none';
+                    showStatus('success', '✅ Website berhasil dideploy!');
+                    
+                    setTimeout(() => {
+                        resetForm();
+                        deployBtn.disabled = false;
+                    }, 5000);
+                    
+                } catch (error) {
+                    loadingSpinner.style.display = 'none';
+                    showStatus('error', `❌ Gagal deploy: ${error.message}`);
+                    deployBtn.disabled = false;
+                }
+            });
+            
+            async function deployWithVercelAPI(projectName, files) {
+                const validName = projectName.toLowerCase()
+                    .replace(/[^a-z0-9-]/g, '-')
+                    .replace(/-+/g, '-')
+                    .replace(/^-|-$/g, '');
+                
+                if (!validName) {
+                    throw new Error('Nama website tidak valid');
+                }
+                
+                // Auto-generate file yang diperlukan
+                const requiredFiles = await createRequiredFiles(validName);
+                const allFiles = [...requiredFiles, ...files];
+                
+                // Convert files to base64
+                const fileData = [];
+                for (const file of allFiles) {
+                    const base64 = await fileToBase64(file);
+                    fileData.push({
+                        file: file.name,
+                        data: base64.split(',')[1]
+                    });
+                }
+                
+                // Deploy ke Vercel
+                const response = await fetch('https://api.vercel.com/v13/deployments', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${CONFIG.VERCEL_TOKEN}`,
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: validName,
+                        files: fileData,
+                        projectSettings: {
+                            framework: 'static',
+                            buildCommand: null,
+                            outputDirectory: null,
+                            installCommand: null
+                        }
+                    })
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'Deployment failed');
+                }
+                
+                const data = await response.json();
+                return `https://${data.url || validName + '.vercel.app'}`;
+            }
+            
+            async function createRequiredFiles(projectName) {
+                const files = [];
+                
+                // index.html
+                const indexHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${projectName}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            padding: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        p {
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 ${projectName}</h1>
+        <p>Website Anda berhasil di-deploy menggunakan Auto Deploy Vercel!</p>
+        <p>Dibuat dengan ❤️ oleh NizammEx</p>
+    </div>
+</body>
+</html>`;
+                
+                files.push(new File([indexHtml], 'index.html', { type: 'text/html' }));
+                
+                // vercel.json
+                const vercelConfig = {
+                    version: 2,
+                    builds: [
+                        {
+                            src: "index.html",
+                            use: "@vercel/static"
+                        }
+                    ],
+                    routes: [
+                        {
+                            src: "/(.*)",
+                            dest: "/index.html"
+                        }
+                    ]
+                };
+                
+                files.push(new File([JSON.stringify(vercelConfig, null, 2)], 'vercel.json', { type: 'application/json' }));
+                
+                return files;
+            }
+            
+            function fileToBase64(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            function resetForm() {
+                websiteNameInput.value = '';
+                uploadedFiles = [];
+                updateFileList();
+                fileInput.value = '';
+                resultUrl.style.display = 'none';
+                document.querySelector('.preloader-text').textContent = 'Masukkan Nama Website';
+            }
+            
+            function showStatus(type, message) {
+                statusMessage.textContent = message;
+                statusMessage.className = 'status-message ' + type;
+                statusMessage.style.display = 'block';
+            }
+            
+            updateFileList();
+        });
+    </script>
+</body>
+</html>
